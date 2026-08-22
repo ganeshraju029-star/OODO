@@ -37,6 +37,7 @@ export default function SignUp() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
+  const [checking, setChecking] = useState(false);
 
   const met = useMemo(
     () => Object.fromEntries(RULES.map((rule) => [rule.id, rule.test(password)])),
@@ -89,13 +90,16 @@ export default function SignUp() {
     });
 
     adoptSession(admin.id);
-    navigate(homeRoute(admin.role), { replace: true });
+    setChecking(true);
+    window.setTimeout(() => {
+      navigate(homeRoute(admin.role), { replace: true });
+    }, 420);
   };
 
   return (
     <AuthLayout>
       <div className="stack g20">
-        <div className="stack g6">
+        <div className="stack g6 auth-enter" style={{ animationDelay: "0ms" }}>
           <p className="eyebrow">Register your company</p>
           <h1 className="display-s">Set up Dayflow.</h1>
           <p className="meta">
@@ -104,7 +108,12 @@ export default function SignUp() {
           </p>
         </div>
 
-        <form className="stack g16" onSubmit={submit} noValidate>
+        <form
+          className="stack g16 auth-enter"
+          style={{ animationDelay: "70ms" }}
+          onSubmit={submit}
+          noValidate
+        >
           <div className="field">
             <label className="label" htmlFor="companyName">
               Company name
@@ -274,12 +283,23 @@ export default function SignUp() {
             )}
           </div>
 
-          <button className="btn btn-primary btn-lg btn-block" type="submit">
-            Sign up
+          <button
+            className="btn btn-primary btn-lg btn-block btn-shine"
+            type="submit"
+            disabled={checking}
+          >
+            {checking ? (
+              <>
+                <span className="btn-spinner" aria-hidden="true" />
+                Setting up
+              </>
+            ) : (
+              "Sign up"
+            )}
           </button>
         </form>
 
-        <p className="meta">
+        <p className="meta auth-enter" style={{ animationDelay: "140ms" }}>
           Already have an account? <Link to="/sign-in">Sign in</Link>.
         </p>
       </div>

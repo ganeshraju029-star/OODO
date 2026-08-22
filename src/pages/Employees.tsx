@@ -10,6 +10,7 @@ import { IconAlert, IconCheck, IconGrid, IconList, IconPlus, IconSearch } from "
 import { useAuth } from "../lib/auth";
 import { provisionEmployee, useData } from "../lib/store";
 import type { AttendanceStatus, Employee } from "../lib/types";
+import { isCompanyHoliday } from "../lib/metrics";
 import { ROLE_LABEL } from "../lib/format";
 import { fmtDate, todayISO } from "../lib/time";
 
@@ -55,8 +56,9 @@ export default function Employees() {
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [data.employees, query, department]);
 
+  const todayIsHoliday = isCompanyHoliday(data, today);
   const statusOf = (employee: Employee): AttendanceStatus | "not-in" =>
-    attendanceToday.get(employee.id)?.status ?? "not-in";
+    attendanceToday.get(employee.id)?.status ?? (todayIsHoliday ? "holiday" : "not-in");
 
   const columns: Column<Employee>[] = [
     {

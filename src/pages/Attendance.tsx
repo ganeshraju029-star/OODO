@@ -6,13 +6,20 @@ import EmptyState from "../components/EmptyState";
 import Modal from "../components/Modal";
 import PageHead from "../components/PageHead";
 import { AttendanceChip } from "../components/StatusChip";
-import { IconChevronLeft, IconChevronRight, IconDownload, IconPencil, IconSearch } from "../components/Icons";
+import {
+  IconChevronLeft,
+  IconChevronRight,
+  IconDownload,
+  IconInfo,
+  IconPencil,
+  IconSearch,
+} from "../components/Icons";
 import { useToast } from "../components/Toast";
 import { useAuth } from "../lib/auth";
 import { useViewedEmployee } from "../lib/viewing";
 import { amendAttendance, useData } from "../lib/store";
 import type { AttendanceRecord, AttendanceStatus, Employee } from "../lib/types";
-import { extraWorkedMinutes, recordsFor, summarise, workedMinutes } from "../lib/metrics";
+import { extraWorkedMinutes, isCompanyHoliday, recordsFor, summarise, workedMinutes } from "../lib/metrics";
 import { attendanceCSV } from "../lib/export-actions";
 import { ATTENDANCE_LABEL } from "../lib/format";
 import {
@@ -123,6 +130,7 @@ function PersonAttendance({
         <span>
           {fmtDate(r.date)}
           {isWeekend(r.date) && <span className="meta"> · weekend</span>}
+          {holidayName(data, r.date) && <span className="meta"> · {holidayName(data, r.date)}</span>}
         </span>
       ),
     },
@@ -161,6 +169,8 @@ function PersonAttendance({
       render: (r) =>
         r.record ? (
           <AttendanceChip status={r.record.status} />
+        ) : isCompanyHoliday(data, r.date) ? (
+          <AttendanceChip status="holiday" />
         ) : isWeekend(r.date) ? (
           <AttendanceChip status="weekend" />
         ) : (
@@ -274,6 +284,8 @@ function OrgAttendance({ viewer }: { viewer: Employee }) {
     () => new Map(data.attendance.filter((r) => r.date === date).map((r) => [r.employeeId, r])),
     [data.attendance, date]
   );
+  const orgHoliday = data.holidays.find((h) => h.date === date);
+  const orgIsHoliday = !!orgHoliday;
 
   interface Row {
     employee: Employee;
@@ -338,7 +350,13 @@ function OrgAttendance({ viewer }: { viewer: Employee }) {
       header: "Status",
       sortValue: (row) => row.record?.status ?? "no record",
       render: (row) =>
-        row.record ? <AttendanceChip status={row.record.status} /> : <span className="chip chip-neutral">No record</span>,
+        row.record ? (
+          <AttendanceChip status={row.record.status} />
+        ) : orgIsHoliday ? (
+          <AttendanceChip status="holiday" />
+        ) : (
+          <span className="chip chip-neutral">No record</span>
+        ),
     },
     {
       key: "amend",
@@ -363,6 +381,12 @@ function OrgAttendance({ viewer }: { viewer: Employee }) {
 
   return (
     <div className="stack g16">
+      {orgHoliday && (
+        <p className="banner">
+          <IconInfo size={15} />
+          {orgHoliday.name} — a company holiday. Nobody's expected to check in today.
+        </p>
+      )}
       <section className="card">
         <div className="filter-bar">
           <div className="field grow" style={{ minWidth: 220 }}>
@@ -527,6 +551,7 @@ function AmendModal({
             <option value="half-day">Half-day</option>
             <option value="absent">Absent</option>
             <option value="leave">On leave</option>
+            <option value="holiday">Holiday</option>
           </select>
         </div>
 
@@ -584,6 +609,10 @@ function AmendModal({
       </div>
     </Modal>
   );
+}
+
+function holidayName(data: ReturnType<typeof useData>, date: string): string | undefined {
+  return data.holidays.find((h) => h.date === date)?.name;
 }
 
 function parseHHMM(value: string): number | null {

@@ -1,12 +1,28 @@
 import { useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import Avatar from "../components/Avatar";
+import Modal from "../components/Modal";
 import PageHead from "../components/PageHead";
-import { IconAlert, IconKey, IconLock, IconPencil, IconPlus, IconX } from "../components/Icons";
+import {
+  IconAlert,
+  IconCheck,
+  IconKey,
+  IconLock,
+  IconPencil,
+  IconPlus,
+  IconX,
+} from "../components/Icons";
 import { useToast } from "../components/Toast";
 import { useAuth } from "../lib/auth";
 import { useViewedEmployee } from "../lib/viewing";
-import { changePassword, updateEmployee, updateSalary, useData, type ProfilePatch } from "../lib/store";
+import {
+  changePassword,
+  resetPasswordForEmployee,
+  updateEmployee,
+  updateSalary,
+  useData,
+  type ProfilePatch,
+} from "../lib/store";
 import type { Employee, SalaryComponent, SalaryInfo } from "../lib/types";
 import {
   componentAmount,
@@ -25,6 +41,7 @@ export default function Profile() {
   const { employee, isOther } = useViewedEmployee();
   const [params, setParams] = useSearchParams();
   const [editing, setEditing] = useState(false);
+  const [resetting, setResetting] = useState(false);
 
   if (!user || !employee) return null;
 
@@ -55,25 +72,32 @@ export default function Profile() {
         title={isOther ? employee.name : "My Profile"}
         sub={`${employee.title} · ${employee.department} · ${employee.id}`}
         actions={
-          canEditAnything &&
-          tab !== "security" && (
-            <button
-              className={`btn ${editing ? "btn-ink" : "btn-secondary"}`}
-              onClick={() => setEditing((v) => !v)}
-            >
-              {editing ? (
-                <>
-                  <IconX size={15} />
-                  Done
-                </>
-              ) : (
-                <>
-                  <IconPencil size={15} />
-                  Edit
-                </>
-              )}
-            </button>
-          )
+          <>
+            {isHR && isOther && (
+              <button className="btn btn-secondary" onClick={() => setResetting(true)}>
+                <IconKey size={15} />
+                Reset password
+              </button>
+            )}
+            {canEditAnything && tab !== "security" && (
+              <button
+                className={`btn ${editing ? "btn-ink" : "btn-secondary"}`}
+                onClick={() => setEditing((v) => !v)}
+              >
+                {editing ? (
+                  <>
+                    <IconX size={15} />
+                    Done
+                  </>
+                ) : (
+                  <>
+                    <IconPencil size={15} />
+                    Edit
+                  </>
+                )}
+              </button>
+            )}
+          </>
         }
       />
 
@@ -82,6 +106,10 @@ export default function Profile() {
           <IconPencil size={15} />
           You're viewing {employee.name}'s profile{isHR ? " as HR Officer" : ""}.
         </p>
+      )}
+
+      {resetting && (
+        <ResetPasswordModal employee={employee} onClose={() => setResetting(false)} />
       )}
 
       <ProfileHeader
@@ -834,6 +862,73 @@ function SalaryEditor({ employee }: { employee: Employee }) {
         <span className="meta">Net each month: {fmtMoneyExact(netMonthly(draft))}</span>
       </div>
     </div>
+  );
+}
+
+/* --- HR resetting someone else's password ------------------------------------ */
+
+function ResetPasswordModal({ employee, onClose }: { employee: Employee; onClose: () => void }) {
+  const [result, setResult] = useState<{ password: string } | null>(null);
+
+  if (result) {
+    return (
+      <Modal
+        open
+        onClose={onClose}
+        title="Password reset"
+        description="Share this with them directly — this is the only time it's shown."
+        footer={
+          <button className="btn btn-primary" onClick={onClose}>
+            Done
+          </button>
+        }
+      >
+        <div className="card-sunk card-pad stack g12">
+          <div className="row between">
+            <span className="meta">Login ID</span>
+            <span className="mono-lg">{employee.id}</span>
+          </div>
+          <div className="row between">
+            <span className="meta">New temporary password</span>
+            <span className="mono-lg">{result.password}</span>
+          </div>
+        </div>
+        <p className="form-note" style={{ marginTop: 16 }}>
+          <IconCheck size={16} />
+          <span>They'll be asked to set their own password the next time they sign in.</span>
+        </p>
+      </Modal>
+    );
+  }
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title={`Reset ${employee.name}'s password?`}
+      description="Their current password stops working immediately, and a new temporary one is generated."
+      footer={
+        <>
+          <button className="btn btn-secondary" onClick={onClose}>
+            Cancel
+          </button>
+          <button
+            className="btn btn-primary"
+            onClick={() => {
+              const outcome = resetPasswordForEmployee(employee.id);
+              if (outcome) setResult({ password: outcome.temporaryPassword });
+            }}
+          >
+            <IconKey size={15} />
+            Reset password
+          </button>
+        </>
+      }
+    >
+      <p className="meta">
+        Use this if {employee.name} has locked themselves out, or asked HR for a fresh password.
+      </p>
+    </Modal>
   );
 }
 

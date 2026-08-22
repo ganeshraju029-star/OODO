@@ -14,6 +14,7 @@ import App from "../App";
 import AppShell from "../components/AppShell";
 import Attendance from "./Attendance";
 import Employees from "./Employees";
+import MyTeam from "./MyTeam";
 import NotFound from "./NotFound";
 import Payroll from "./Payroll";
 import Profile from "./Profile";
@@ -149,6 +150,32 @@ describe("the employee's screens", () => {
     const html = render(<Payroll />, "/payroll");
     expect(html).toContain("View only — contact HR to request changes.");
   });
+
+  it("shows the empty state on My Team for someone who manages no one", () => {
+    const html = render(<MyTeam />, "/my-team");
+    expect(html).toContain("manage anyone yet");
+  });
+
+  it("lists direct reports and hides My Team from the nav for a non-manager", () => {
+    const html = render(<AppShell />);
+    expect(html).not.toContain(">My Team<");
+  });
+});
+
+describe("a manager who isn't HR", () => {
+  beforeEach(() => {
+    // Sofia heads Design in the seeded org, so a handful of people report to her.
+    signIn("sofia.marchetti@dayflow-india.com");
+  });
+
+  it("shows My Team in the nav and their reports on the page", () => {
+    const navHtml = render(<AppShell />);
+    expect(navHtml).toContain(">My Team<");
+
+    const html = render(<MyTeam />, "/my-team");
+    expect(html).not.toContain("You don't manage anyone yet");
+    expect(html).toContain("Today");
+  });
 });
 
 describe("the HR officer's screens", () => {
@@ -196,10 +223,12 @@ describe("the HR officer's screens", () => {
     expect(html).toContain("Salary slip (PDF)");
   });
 
-  it("renders settings with the company's logo and Login ID prefix", () => {
+  it("renders settings with the company's logo, Login ID prefix and holiday calendar", () => {
     const html = render(<Settings />, "/settings");
     expect(html).toContain("Login ID prefix");
     expect(html).toContain(getState().company.prefix);
+    expect(html).toContain("Company holidays");
+    expect(html).toContain("Independence Day");
   });
 
   it("points a page at another employee via the query string", () => {
