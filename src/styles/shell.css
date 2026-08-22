@@ -1,0 +1,370 @@
+/* ===========================================================================
+   Dayflow — application shell
+   A persistent top bar (logo · tabs · presence · avatar) and a bottom tab
+   bar on mobile. No sidebar — the reference nav is horizontal.
+   ======================================================================== */
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+/* --- header ------------------------------------------------------------ */
+.appbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  height: var(--header-h);
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 var(--gutter);
+  background: var(--surface);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--ink);
+  margin-right: 12px;
+  flex: none;
+}
+.brand-mark {
+  flex: none;
+}
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  font-variation-settings: "opsz" 18;
+  white-space: nowrap;
+}
+
+.appbar-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+  overflow-x: auto;
+}
+
+.appbar-tab {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-70);
+  text-decoration: none;
+  white-space: nowrap;
+  position: relative;
+  transition: color var(--t-fast) var(--ease);
+}
+.appbar-tab:hover {
+  color: var(--ink);
+}
+.appbar-tab[aria-current="page"] {
+  color: var(--ink);
+}
+.appbar-tab[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 2px;
+  background: var(--brand);
+  border-radius: 1px 1px 0 0;
+}
+
+.appbar-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.icon-btn {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-control);
+  color: var(--ink-70);
+  transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.icon-btn:hover {
+  background: var(--surface-sunk);
+  color: var(--ink);
+}
+
+.notif-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  border-radius: 8px;
+  background: var(--rust);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--surface);
+}
+
+/* --- presence: the reference's red/green check-in dot ------------------- */
+.presence-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 10px 0 4px;
+  border-radius: var(--r-control);
+  transition: background-color var(--t-fast) var(--ease);
+}
+.presence-btn:hover {
+  background: var(--surface-sunk);
+}
+.presence-ring {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex: none;
+}
+.presence-ring[data-on="true"] {
+  background: var(--sage);
+  box-shadow: 0 0 0 3px var(--sage-tint);
+}
+.presence-ring[data-on="false"] {
+  background: var(--rust);
+  box-shadow: 0 0 0 3px var(--rust-tint);
+}
+.presence-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-70);
+}
+
+.checkin-panel {
+  width: 260px;
+  padding: 16px;
+}
+.checkin-since {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--slate);
+}
+
+.avatar-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 4px 4px;
+  border-radius: var(--r-control);
+  transition: background-color var(--t-fast) var(--ease);
+}
+.avatar-btn:hover {
+  background: var(--surface-sunk);
+}
+.avatar-btn-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.avatar-btn-role {
+  font-size: 11px;
+  color: var(--slate);
+  line-height: 1.15;
+}
+
+/* --- content ------------------------------------------------------------ */
+.content {
+  min-width: 0;
+  flex: 1;
+  padding: 28px var(--gutter) 72px;
+}
+
+.content-inner {
+  max-width: var(--content-max);
+  margin: 0 auto;
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--hairline);
+  margin-bottom: 28px;
+}
+.page-title {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.026em;
+  line-height: 1.1;
+  font-variation-settings: "opsz" 30;
+}
+.page-sub {
+  margin-top: 6px;
+  font-size: 14.5px;
+  color: var(--slate);
+  max-width: 64ch;
+}
+.page-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* --- bottom tab bar (mobile) -------------------------------------------- */
+.tabbar {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .appbar-tabs {
+    display: none;
+  }
+  .content {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+  .avatar-btn-name,
+  .avatar-btn-role,
+  .presence-label {
+    display: none;
+  }
+
+  .tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 70;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    background: var(--surface);
+    border-top: 1px solid var(--hairline);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .tab-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: 58px;
+    color: var(--slate);
+    text-decoration: none;
+    font-size: 10.5px;
+    font-weight: 600;
+    transition: color var(--t-fast) var(--ease);
+  }
+  .tab-item[aria-current="page"] {
+    color: var(--brand);
+  }
+  .tab-rule {
+    width: 18px;
+    height: 2px;
+    border-radius: 1px;
+    background: transparent;
+  }
+  .tab-item[aria-current="page"] .tab-rule {
+    background: var(--brand);
+  }
+
+  .page-title {
+    font-size: 24px;
+  }
+  .page-head {
+    padding-bottom: 18px;
+    margin-bottom: 20px;
+  }
+}
+
+/* --- auth layout --------------------------------------------------------- */
+.auth {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 20px;
+  background: var(--paper);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 32px;
+}
+.auth-brand-name {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.auth-tagline {
+  font-size: 13.5px;
+  color: var(--slate);
+  margin-top: -2px;
+}
+
+.auth-shell {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+  padding: 36px 36px 32px;
+}
+
+@media (max-width: 480px) {
+  .auth-shell {
+    padding: 28px 22px 24px;
+  }
+}
+
+.logo-upload {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-upload-box {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: var(--r-control);
+  border: 1px dashed var(--hairline-strong);
+  display: grid;
+  place-items: center;
+  color: var(--slate);
+  background: var(--surface-sunk);
+  overflow: hidden;
+}
+.logo-upload-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
